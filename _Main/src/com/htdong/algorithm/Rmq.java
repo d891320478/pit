@@ -27,13 +27,15 @@ public class Rmq {
         }
         for (int i = 1; p[i] <= n; i++) {
             for (int j = 0; j + p[i] - 1 < n; j++) {
-                or[i][j] = or[i - 1][j] | or[i - 1][j + p[i - 1]];
+                // or[i][j] = or[i - 1][j] | or[i - 1][j + p[i - 1]];
+                or[i][j] = Math.min(or[i - 1][j], or[i - 1][j + p[i - 1]]);
             }
         }
     }
 
     public int or(int l, int r) {
         int t = idx[r - l + 1];
-        return or[t][l] | or[t][r - p[t] + 1];
+        // return or[t][l] | or[t][r - p[t] + 1];
+        return Math.min(or[t][l], or[t][r - p[t] + 1]);
     }
 }

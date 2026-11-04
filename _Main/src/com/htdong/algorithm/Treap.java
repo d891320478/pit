@@ -3,10 +3,10 @@ package com.htdong.algorithm;
 import java.util.Random;
 
 public class Treap {
-    
+
     public static class TreapNode {
-        public int key, val;
-        int wht, sz, cnt;
+        public long key, val;
+        long wht, sz, cnt;
         public TreapNode[] ch;
         private static TreapNode LEAF = null;
         private static final Random RAND = new Random(System.currentTimeMillis());
@@ -26,16 +26,15 @@ public class Treap {
             return LEAF;
         }
 
-        private TreapNode() {
-        }
+        private TreapNode() {}
 
-        public TreapNode(int key, int val) {
+        public TreapNode(long key, long val) {
             ch = new TreapNode[2];
             ch[0] = ch[1] = leaf();
             this.key = key;
             this.val = val;
             this.sz = this.cnt = 1;
-            this.wht = RAND.nextInt(2147483647);
+            this.wht = RAND.nextLong();
         }
 
         @Override
@@ -69,15 +68,15 @@ public class Treap {
         sb.append(" )");
     }
 
-    public void insert(int key, int val) {
+    public void insert(long key, long val) {
         insert(root, key, val, null, 0);
     }
 
-    public void remove(int key) {
+    public void remove(long key) {
         remove(root, key, null, 0);
     }
 
-    public int getKey(int index) {
+    public long getKey(long index) {
         TreapNode rt = root;
         while (rt != leaf) {
             if (rt.sz - rt.ch[1].sz < index) {
@@ -92,26 +91,60 @@ public class Treap {
         return 0;
     }
 
-    // 小于k的有多少
-    public int rank(int k) {
-        return rank(root, k);
+    public long cntK(long k) {
+        return cntK(root, k);
     }
 
-    private int rank(TreapNode x, int k) {
+    private long cntK(TreapNode x, long k) {
         if (x == leaf) {
             return 0;
         }
-        if (x.key < k) {
-            return x.ch[0].sz + x.cnt + rank(x.ch[1], k);
+        if (x.key == k) {
+            return x.cnt;
         }
-        return rank(x.ch[0], k);
+        return k < x.key ? cntK(x.ch[0], k) : cntK(x.ch[1], k);
     }
 
-    public int size() {
+    // <=k的有多少
+    public long rankLe(long k) {
+        return rankLe(root, k);
+    }
+
+    private long rankLe(TreapNode x, long k) {
+        if (x == leaf) {
+            return 0;
+        }
+        if (x.key == k) {
+            return x.ch[0].sz + x.cnt;
+        }
+        if (x.key < k) {
+            return x.ch[0].sz + x.cnt + rankLe(x.ch[1], k);
+        }
+        return rankLe(x.ch[0], k);
+    }
+
+    public long rankGe(long k) {
+        return rankGe(root, k);
+    }
+
+    private long rankGe(TreapNode x, long k) {
+        if (x == leaf) {
+            return 0;
+        }
+        if (x.key == k) {
+            return x.ch[1].sz + x.cnt;
+        }
+        if (x.key > k) {
+            return x.ch[1].sz + x.cnt + rankGe(x.ch[0], k);
+        }
+        return rankGe(x.ch[1], k);
+    }
+
+    public long size() {
         return root.sz;
     }
 
-    private void insert(TreapNode x, int key, int val, TreapNode px, int pt) {
+    private void insert(TreapNode x, long key, long val, TreapNode px, int pt) {
         if (x == leaf) {
             x = new TreapNode(key, val);
             if (px != null) {
@@ -134,7 +167,7 @@ public class Treap {
         update(x);
     }
 
-    private void remove(TreapNode x, int key, TreapNode px, int pt) {
+    private void remove(TreapNode x, long key, TreapNode px, int pt) {
         if (x == leaf) {
             return;
         }
